@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SOLVER — حل أي سؤال بخطوات</title>
+<meta name="theme-color" content="#0a0a1a">
+<meta name="description" content="صوّر سؤالك أو اكتبه، وخد الحل خطوة بخطوة بالعربي مع شرح كامل.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SOLVER">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070711; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.09);
+  --line:rgba(255,255,255,.1); --txt:#f2f3ff; --mut:#9aa0c4;
+  --pri:#7c5cff; --pri2:#22d3ee; --gold:#fbbf24; --ok:#34d399; --bad:#fb7185;
+  --r:22px; --shadow:0 18px 50px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  background:var(--bg); color:var(--txt); min-height:100vh; overflow-x:hidden;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(900px 520px at 85% -8%,rgba(124,92,255,.42),transparent 62%),
+    radial-gradient(760px 460px at 8% 4%,rgba(34,211,238,.22),transparent 60%),
+    radial-gradient(700px 700px at 50% 108%,rgba(251,191,36,.12),transparent 62%),
+    linear-gradient(180deg,#070711,#0a0a1c 45%,#070711);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:44px 44px;mask-image:radial-gradient(circle at 50% 20%,#000 30%,transparent 78%);
+}
+.wrap{width:100%;max-width:520px;margin:0 auto;padding:0 18px}
+.screen{display:none;animation:fade .32s ease both}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(16px + env(safe-area-inset-top)) 0 10px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{
+  width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:20px;
+  background:linear-gradient(140deg,var(--pri),#4b2bd6 60%,var(--pri2));
+  box-shadow:0 10px 26px rgba(124,92,255,.45),inset 0 1px 0 rgba(255,255,255,.35);color:#fff;letter-spacing:-1px
+}
+.brand h1{font-size:19px;margin:0;font-weight:900;letter-spacing:.5px}
+.brand span{display:block;font-size:10.5px;color:var(--mut);font-weight:600;margin-top:-2px}
+.chip-user{
+  display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);
+  padding:8px 12px;border-radius:14px;font-size:12px;font-weight:700;color:var(--txt);cursor:pointer
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.hero{position:relative;margin-top:8px;padding:26px 20px 22px;border-radius:28px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(124,92,255,.28),rgba(34,211,238,.1) 55%,rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.14);box-shadow:var(--shadow)}
+.hero .orb{position:absolute;width:190px;height:190px;border-radius:50%;filter:blur(38px);opacity:.6;pointer-events:none}
+.hero .orb.a{background:var(--pri);top:-70px;left:-40px;animation:float 7s ease-in-out infinite}
+.hero .orb.b{background:var(--pri2);bottom:-90px;right:-50px;animation:float 9s ease-in-out infinite reverse;opacity:.35}
+.hero h2{position:relative;margin:0 0 6px;font-size:26px;line-height:1.32;font-weight:900}
+.hero h2 em{font-style:normal;background:linear-gradient(90deg,var(--pri2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{position:relative;margin:0;color:#c9cbe8;font-size:13.5px;line-height:1.7}
+.hero .badges{position:relative;display:flex;gap:7px;margin-top:14px;flex-wrap:wrap}
+.badge{font-size:10.5px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);color:#dfe1ff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;backdrop-filter:blur(14px)}
+.card+.card{margin-top:14px}
+.composer{margin-top:14px}
+textarea#q{
+  width:100%;min-height:112px;resize:vertical;background:rgba(0,0,0,.28);color:var(--txt);
+  border:1px solid var(--line);border-radius:16px;padding:14px;font-family:inherit;font-size:14.5px;line-height:1.7;outline:none
+}
+textarea#q:focus{border-color:rgba(124,92,255,.75);box-shadow:0 0 0 4px rgba(124,92,255,.16)}
+textarea#q::placeholder{color:#7d83a8}
+.row{display:flex;gap:9px;margin-top:11px}
+.btn{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+  font-family:inherit;font-weight:800;font-size:13.5px;padding:14px 12px;border-radius:16px;color:#fff;
+  background:var(--card2);border:1px solid var(--line);transition:transform .14s,filter .2s
+}
+.btn:active{transform:scale(.975)}
+.btn.ghost{background:rgba(255,255,255,.05)}
+.btn.pri{background:linear-gradient(135deg,var(--pri),#5b3df5 55%,#3b6ef5);border:none;box-shadow:0 12px 28px rgba(124,92,255,.42)}
+.btn.gold{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#241a00;border:none;box-shadow:0 12px 28px rgba(251,191,36,.3)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn svg{width:18px;height:18px}
+.hint{font-size:11.5px;color:var(--mut);margin:10px 2px 0;line-height:1.6}
+.quota{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.quota b{color:var(--gold);font-size:14px}
+#preview{margin-top:12px;display:none;position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+#preview img{width:100%;display:block;max-height:260px;object-fit:contain;background:#000}
+#preview button{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.7);color:#fff;border:none;border-radius:10px;width:32px;height:32px;font-size:16px;cursor:pointer}
+.res-head{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:20px 0 10px}
+.subj{font-size:11px;font-weight:800;padding:6px 12px;border-radius:999px;background:rgba(34,211,238,.16);color:#8ff3ff;border:1px solid rgba(34,211,238,.3)}
+.qbox{font-size:13.5px;color:#cfd2ee;line-height:1.8;background:rgba(0,0,0,.25);border:1px dashed var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px;white-space:pre-wrap}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{
+  position:relative;padding:14px 52px 14px 16px;margin-bottom:10px;border-radius:18px;
+  background:linear-gradient(150deg,rgba(255,255,255,.075),rgba(255,255,255,.03));
+  border:1px solid var(--line);font-size:14px;line-height:1.85;color:#e9eaff;white-space:pre-wrap
+}
+.steps li::before{
+  counter-increment:s;content:counter(s);position:absolute;right:14px;top:13px;width:26px;height:26px;border-radius:9px;
+  display:grid;place-items:center;font-size:12.5px;font-weight:900;color:#fff;
+  background:linear-gradient(140deg,var(--pri),#4b2bd6);box-shadow:0 6px 16px rgba(124,92,255,.4)
+}
+.answer{
+  margin-top:14px;padding:16px 18px;border-radius:20px;font-size:15px;font-weight:800;line-height:1.8;
+  background:linear-gradient(135deg,rgba(251,191,36,.16),rgba(251,191,36,.06));border:1px solid rgba(251,191,36,.4);color:#ffe9a8
+}
+.answer small{display:block;font-size:11px;font-weight:700;color:#d9b45a;margin-bottom:5px;letter-spacing:.4px}
+.actions{display:flex;gap:9px;margin-top:14px}
+.meta{font-size:10.5px;color:#6f759a;text-align:center;margin-top:14px}
+.h-item{display:flex;gap:12px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:10px;cursor:pointer}
+.h-item .ic{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;background:rgba(124,92,255,.2);font-size:17px}
+.h-item h4{margin:0 0 4px;font-size:13px;font-weight:800;line-height:1.5;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.h-item p{margin:0;font-size:11px;color:var(--mut)}
+.empty{text-align:center;padding:50px 20px;color:var(--mut);font-size:13px;line-height:1.9}
+.empty div{font-size:44px;margin-bottom:10px;opacity:.7}
+.profile{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.avatar{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;font-size:22px;font-weight:900;
+  background:linear-gradient(140deg,var(--pri),var(--pri2));box-shadow:0 10px 26px rgba(124,92,255,.4)}
+.profile h3{margin:0;font-size:17px}
+.profile p{margin:3px 0 0;font-size:12px;color:var(--mut);direction:ltr;text-align:right}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat b{display:block;font-size:22px;font-weight:900;background:linear-gradient(90deg,var(--pri2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:11px;color:var(--mut);font-weight:700}
+.list-row{display:flex;align-items:center;justify-content:space-between;padding:14px 4px;border-bottom:1px solid var(--line);font-size:13.5px;font-weight:700;cursor:pointer}
+.list-row:last-child{border:none}
+.list-row span.arrow{color:var(--mut);font-size:16px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;font-weight:800;color:#c5c8e8;margin-bottom:7px}
+.field input,.field select{
+  width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;padding:13px 14px;
+  color:var(--txt);font-family:inherit;font-size:14px;outline:none
+}
+.field input:focus{border-color:rgba(124,92,255,.75);box-shadow:0 0 0 4px rgba(124,92,255,.14)}
+.field input[dir=ltr]{text-align:left}
+.price-box{text-align:center;padding:22px;border-radius:20px;background:linear-gradient(150deg,rgba(251,191,36,.14),rgba(124,92,255,.12));border:1px solid rgba(251,191,36,.3);margin-bottom:16px}
+.price-box b{display:block;font-size:34px;font-weight:900;color:#ffdf85;line-height:1.2}
+.price-box b small{font-size:14px}
+.price-box span{font-size:12px;color:#cfc9a8}
+.wallet-box{background:rgba(0,0,0,.3);border:1px dashed rgba(34,211,238,.45);border-radius:16px;padding:14px;text-align:center;margin-bottom:14px}
+.wallet-box .lbl{font-size:11px;color:var(--mut);font-weight:700;margin-bottom:6px}
+.wallet-box .num{font-size:20px;font-weight:900;letter-spacing:1px;direction:ltr;color:#8ff3ff}
+.steps-mini{counter-reset:m;list-style:none;padding:0;margin:0 0 16px}
+.steps-mini li{counter-increment:m;position:relative;padding-right:34px;margin-bottom:9px;font-size:12.5px;color:#c9cbe8;line-height:1.7}
+.steps-mini li::before{content:counter(m);position:absolute;right:0;top:1px;width:22px;height:22px;border-radius:7px;background:rgba(124,92,255,.28);color:#cfc4ff;font-size:11px;font-weight:900;display:grid;place-items:center}
+.notice{padding:13px 15px;border-radius:14px;font-size:12.5px;line-height:1.7;margin-bottom:14px;font-weight:700}
+.notice.warn{background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.35);color:#ffc2cb}
+.notice.ok{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);color:#a7f3d0}
+.notice.info{background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.3);color:#b5f3ff}
+.adm-req{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:10px;font-size:12.5px}
+.adm-req .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.adm-req .who{font-weight:900;font-size:13px}
+.adm-req .ref{color:#8ff3ff;direction:ltr;text-align:right;font-size:12px;word-break:break-all}
+.adm-req .btns{display:flex;gap:8px;margin-top:10px}
+.adm-req .btns button{flex:1;padding:9px;border-radius:11px;border:none;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer}
+.ok-btn{background:rgba(52,211,153,.2);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)!important}
+.no-btn{background:rgba(251,113,133,.15);color:#fda4af;border:1px solid rgba(251,113,133,.35)!important}
+#loading{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:rgba(5,5,14,.82);backdrop-filter:blur(8px);text-align:center;padding:24px}
+#loading.on{display:grid}
+.loader{width:74px;height:74px;border-radius:50%;border:3px solid rgba(255,255,255,.1);border-top-color:var(--pri);border-right-color:var(--pri2);animation:spin 1s linear infinite;margin:0 auto 18px}
+#loading h3{margin:0 0 6px;font-size:16px}
+#loading p{margin:0;font-size:12.5px;color:var(--mut);line-height:1.7}
+nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:80;display:flex;justify-content:space-around;
+  padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(10,10,26,.86);backdrop-filter:blur(20px);border-top:1px solid var(--line)
+}
+nav button{background:none;border:none;color:#7c82a8;font-family:inherit;font-size:10.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 12px;border-radius:14px;cursor:pointer;transition:color .2s}
+nav button svg{width:22px;height:22px}
+nav button.on{color:#fff}
+nav button.on svg{filter:drop-shadow(0 0 8px rgba(124,92,255,.9))}
+.auth-hero{text-align:center;padding:34px 0 18px}
+.auth-hero .logo{width:74px;height:74px;border-radius:24px;font-size:34px;margin:0 auto 16px;animation:float 5s ease-in-out infinite}
+.auth-hero h2{margin:0 0 8px;font-size:24px;font-weight:900}
+.auth-hero p{margin:0;color:var(--mut);font-size:13px;line-height:1.7}
+.switch-line{text-align:center;font-size:12.5px;color:var(--mut);margin-top:16px}
+.switch-line b{color:var(--pri2);cursor:pointer}
+footer{text-align:center;padding:26px 0 8px;font-size:11px;color:#6b7098;line-height:1.9}
+footer b{color:#a9aee0;font-weight:800}
+.toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px);background:rgba(20,20,40,.96);border:1px solid var(--line);color:#fff;padding:11px 18px;border-radius:14px;font-size:12.5px;font-weight:700;opacity:0;transition:.28s;z-index:95;pointer-events:none;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div class="screen" id="scr-auth">
+  <div class="wrap">
+    <div class="auth-hero">
+      <div class="logo">S</div>
+      <h2>SOLVER</h2>
+      <p>صوّر سؤالك أو اكتبه<br>وخد الحل <b style="color:#8ff3ff">خطوة بخطوة</b> بالعربي</p>
+    </div>
+    <div class="card">
+      <div id="auth-err"></div>
+      <div class="field"><label>رقم الموبايل</label><input id="au-phone" type="tel" dir="ltr" inputmode="numeric" placeholder="01xxxxxxxxx" autocomplete="tel"></div>
+      <div class="field" id="au-name-wrap"><label>اسمك</label><input id="au-name" placeholder="مثال: محمود أشرف" autocomplete="name"></div>
+      <div class="field"><label>كلمة السر</label><input id="au-pass" type="password" placeholder="6 حروف أو أرقام على الأقل" autocomplete="current-password"></div>
+      <button class="btn pri" id="au-submit" onclick="doAuth()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+        <span id="au-submit-txt">إنشاء حساب وبدء الحل</span>
+      </button>
+      <div class="switch-line" id="au-switch">عندك حساب بالفعل؟ <b onclick="toggleAuthMode()">ادخل من هنا</b></div>
+    </div>
+    <footer>تطوير <b>محمود أشرف</b> · حلول بالذكاء الاصطناعي</footer>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="screen" id="scr-home">
+  <div class="wrap">
+    <header>
+      <div class="brand"><div class="logo">S</div><div><h1>SOLVER</h1><span>حل بخطوات</span></div></div>
+      <div class="chip-user" onclick="go('account')"><span class="dot"></span><span id="hdr-name">حسابي</span></div>
+    </header>
+
+    <div class="hero">
+      <div class="orb a"></div><div class="orb b"></div>
+      <h2>اسأل أي سؤال<br><em>وخد الحل خطوة بخطوة</em></h2>
+      <p>رياضيات، فيزياء، كيمياء، أحياء، عربي، إنجليزي — التطبيق يعرف المادة لوحده ويشرحلك زي مدرس.</p>
+      <div class="badges"><span class="badge">📸 صوّر السؤال</span><span class="badge">✍️ أو اكتبه</span><span class="badge">🧠 شرح كامل</span></div>
+    </div>
+
+    <div class="card composer">
+      <textarea id="q" placeholder="اكتب سؤالك هنا... مثال: حل المعادلة 2x² - 5x + 3 = 0"></textarea>
+      <div id="preview"><img id="preview-img" alt="صورة السؤال"><button onclick="clearImage()" aria-label="حذف الصورة">✕</button></div>
+      <div class="row">
+        <button class="btn ghost" onclick="document.getElementById('cam').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          كاميرا
+        </button>
+        <button class="btn ghost" onclick="document.getElementById('file').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+          صورة
+        </button>
+      </div>
+      <div class="row"><button class="btn pri" id="solve-btn" onclick="solve()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+        حل السؤال
+      </button></div>
+      <div class="quota"><span id="quota-txt">جاري التحميل…</span><b id="quota-num">—</b></div>
+      <input type="file" id="cam" accept="image/*" capture="environment" hidden onchange="pickImage(this)">
+      <input type="file" id="file" accept="image/*" hidden onchange="pickImage(this)">
+    </div>
+    <p class="hint">لو الصورة فيها كلام مش واضح، اكتب السؤال في الخانة مع الصورة وهنستخدم الاتنين.</p>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="screen" id="scr-result">
+  <div class="wrap">
+    <header>
+      <button class="chip-user" onclick="go('home')">→ رجوع</button>
+      <div class="brand" style="gap:8px"><div class="logo" style="width:36px;height:36px;border-radius:12px;font-size:16px">S</div><h1 style="font-size:15px">الحل</h1></div>
+    </header>
+    <div class="res-head"><span class="subj" id="res-subject">—</span><span style="font-size:11px;color:#7d83a8" id="res-time"></span></div>
+    <div class="qbox" id="res-question"></div>
+    <ol class="steps" id="res-steps"></ol>
+    <div class="answer" id="res-answer"></div>
+    <div class="actions">
+      <button class="btn ghost" onclick="copySolution()">📋 نسخ الحل</button>
+      <button class="btn ghost" onclick="shareSolution()">↗️ مشاركة</button>
+    </div>
+    <div class="actions"><button class="btn pri" onclick="go('home')">اسأل سؤال جديد</button></div>
+    <div class="meta" id="res-meta"></div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="screen" id="scr-history">
+  <div class="wrap">
+    <header><div class="brand"><div class="logo" style="width:38px;height:38px;font-size:17px">S</div><h1 style="font-size:17px">آخر أسئلتي</h1></div><button class="chip-user" onclick="clearHistory()">مسح الكل</button></header>
+    <div id="hist-list"></div>
+    <div class="empty" id="hist-empty" style="display:none"><div>🗂️</div>لسه مفيش أسئلة محلولة<br>ابدأ بسؤال من الرئيسية</div>
+  </div>
+</div>
+
+<!-- ACCOUNT -->
+<div class="screen" id="scr-account">
+  <div class="wrap">
+    <header><div class="brand"><div class="logo" style="width:38px;height:38px;font-size:17px">S</div><h1 style="font-size:17px">حسابي</h1></div><button class="chip-user" onclick="go('home')">→ الرئيسية</button></header>
+    <div class="card">
+      <div class="profile">
+        <div class="avatar" id="acc-avatar">؟</div>
+        <div><h3 id="acc-name">—</h3><p id="acc-phone">—</p></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><b id="acc-questions">0</b><span>سؤال محلول</span></div>
+        <div class="stat"><b id="acc-left">0</b><span>أسئلة مجانية متبقية</span></div>
+      </div>
+      <div id="acc-plan"></div>
+      <div class="list-row" onclick="openSubscribe()"><span>⭐ الاشتراك الشهري</span><span class="arrow">‹</span></div>
+      <div class="list-row" onclick="go('history')"><span>🗂️ آخر أسئلتي</span><span class="arrow">‹</span></div>
+      <div class="list-row" id="admin-row" style="display:none" onclick="openAdmin()"><span>🛡️ لوحة الإدارة</span><span class="arrow">‹</span></div>
+      <div class="list-row" onclick="logout()"><span style="color:#fda4af">↩️ تسجيل الخروج</span><span class="arrow">‹</span></div>
+    </div>
+    <footer>تطوير <b>محمود أشرف</b><br>SOLVER · حل أي سؤال بخطوات</footer>
+  </div>
+</div>
+
+<!-- SUBSCRIBE -->
+<div class="screen" id="scr-sub">
+  <div class="wrap">
+    <header><div class="brand"><div class="logo" style="width:38px;height:38px;font-size:17px">S</div><h1 style="font-size:17px">الاشتراك الشهري</h1></div><button class="chip-user" onclick="go('account')">→ رجوع</button></header>
+    <div id="sub-body"></div>
+    <footer>تطوير <b>محمود أشرف</b></footer>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="screen" id="scr-admin">
+  <div class="wrap">
+    <header><div class="brand"><div class="logo" style="width:38px;height:38px;font-size:17px">S</div><h1 style="font-size:17px">لوحة الإدارة</h1></div><button class="chip-user" onclick="go('account')">→ رجوع</button></header>
+    <div id="admin-body"><div class="empty"><div>⏳</div>جاري التحميل…</div></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <button data-tab="home" class="on" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5 12 3l9 6.5V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>الرئيسية</button>
+  <button data-tab="history" onclick="go('history')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v6h6"/><path d="M3.5 13a9 9 0 1 0 2.6-7.4L3 9"/><path d="M12 8v5l3 2"/></svg>السجل</button>
+  <button data-tab="account" onclick="go('account')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 22c0-4 3.6-6 8-6s8 2 8 6"/></svg>حسابي</button>
+</nav>
+
+<div id="loading"><div><div class="loader"></div><h3 id="load-title">بفكر…</h3><p id="load-sub">بقرأ السؤال وأحلّه خطوة بخطوة</p></div></div>
+<div class="toast" id="toast"></div>
+<script>
+/* ================= SOLVER app ================= */
+const API = 'https://solver-api.mahmoud11ashraf2.workers.dev';
+const LS_TOKEN = 'solver.token', LS_HIST = 'solver.history', LS_LASTQ = 'solver.lastq';
+let S = { user: null, token: localStorage.getItem(LS_TOKEN) || '', mode: 'signup', image: null, last: null };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+function loading(on, title, sub) {
+  $('load-title').textContent = title || 'بفكر…';
+  $('load-sub').textContent = sub || 'بقرأ السؤال وأحلّه خطوة بخطوة';
+  $('loading').classList.toggle('on', !!on);
+}
+function go(screen) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('on'));
+  const el = $('scr-' + screen); if (el) el.classList.add('on');
+  $('nav').style.display = (screen === 'auth') ? 'none' : 'flex';
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === screen));
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  if (screen === 'history') renderHistory();
+  if (screen === 'account') renderAccount();
+  if (screen === 'sub') renderSubscribe();
+}
+
+/* ---------- API ---------- */
+async function api(path, opts) {
+  opts = opts || {};
+  const headers = { 'Content-Type': 'application/json' };
+  if (S.token) headers['Authorization'] = 'Bearer ' + S.token;
+  let res, data;
+  try {
+    res = await fetch(API + path, { method: opts.method || 'POST', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  } catch (e) {
+    throw { offline: true, error: 'مفيش نت أو السيرفر مش متاح' };
+  }
+  try { data = await res.json(); } catch (e) { data = { ok: false, error: 'رد غير متوقع من السيرفر' }; }
+  if (!res.ok || data.ok === false) { data.status = res.status; throw data; }
+  return data;
+}
+
+/* ---------- auth ---------- */
+function toggleAuthMode() {
+  S.mode = S.mode === 'signup' ? 'login' : 'signup';
+  const signup = S.mode === 'signup';
+  $('au-name-wrap').style.display = signup ? 'block' : 'none';
+  $('au-submit-txt').textContent = signup ? 'إنشاء حساب وبدء الحل' : 'دخول';
+  $('au-switch').innerHTML = signup
+    ? 'عندك حساب بالفعل؟ <b onclick="toggleAuthMode()">ادخل من هنا</b>'
+    : 'معندكش حساب؟ <b onclick="toggleAuthMode()">اعمل حساب جديد</b>';
+  $('auth-err').innerHTML = '';
+}
+async function doAuth() {
+  const phone = $('au-phone').value.trim();
+  const name = $('au-name').value.trim();
+  const password = $('au-pass').value;
+  $('auth-err').innerHTML = '';
+  if (!/^01[0125]\d{8}$/.test(phone.replace(/\s/g, ''))) { $('auth-err').innerHTML = '<div class="notice warn">اكتب رقم موبايل مصري صحيح (11 رقم يبدأ ب 010/011/012/015)</div>'; return; }
+  const btn = $('au-submit'); btn.disabled = true;
+  try {
+    const body = S.mode === 'signup' ? { phone, name, password } : { phone, password };
+    const d = await api('/api/' + (S.mode === 'signup' ? 'signup' : 'login'), { body });
+    S.token = d.token; localStorage.setItem(LS_TOKEN, d.token);
+    S.user = d.user;
+    go('home'); renderHome();
+    toast('أهلاً ' + d.user.name + ' 👋');
+  } catch (e) {
+    $('auth-err').innerHTML = '<div class="notice warn">' + esc(e.error || 'حصل خطأ، جرّب تاني') + '</div>';
+  } finally { btn.disabled = false; }
+}
+function logout() {
+  S.token = ''; S.user = null; localStorage.removeItem(LS_TOKEN);
+  go('auth'); toast('تم تسجيل الخروج');
+}
+
+/* ---------- image ---------- */
+function pickImage(input) {
+  const f = input.files && input.files[0]; if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 1280;
+      let w = img.width, h = img.height;
+      if (Math.max(w, h) > max) { const k = max / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
+      S.image = c.toDataURL('image/jpeg', 0.82);
+      $('preview-img').src = S.image; $('preview').style.display = 'block';
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(f);
+  input.value = '';
+}
+function clearImage() { S.image = null; $('preview').style.display = 'none'; }
+
+/* ---------- OCR fallback (Tesseract) ---------- */
+let tesseractLoading = null;
+function loadTesseract() {
+  if (window.Tesseract) return Promise.resolve();
+  if (tesseractLoading) return tesseractLoading;
+  tesseractLoading = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js';
+    s.onload = resolve; s.onerror = () => reject(new Error('ocr-load'));
+    document.head.appendChild(s);
+  });
+  return tesseractLoading;
+}
+async function ocrImage(dataUrl) {
+  await loadTesseract();
+  loading(true, 'بقرأ الصورة…', 'بستخرج نص السؤال من الصورة');
+  const r = await Tesseract.recognize(dataUrl, 'ara+eng', { logger: m => { if (m.status === 'recognizing text') loading(true, 'بقرأ الصورة…', 'دقة القراءة ' + Math.round((m.progress || 0) * 100) + '%'); } });
+  return ((r && r.data && r.data.text) || '').replace(/[ \t]+/g, ' ').trim();
+}
+
+/* ---------- solve ---------- */
+async function solve() {
+  const q = $('q').value.trim();
+  if (!q && !S.image) { toast('اكتب السؤال أو صوّره الأول'); return; }
+  if (!S.user) { go('auth'); return; }
+  $('solve-btn').disabled = true;
+  loading(true, S.image ? 'بقرأ الصورة وبحل…' : 'بفكر…', 'بقرأ السؤال وأحلّه خطوة بخطوة');
+  const t0 = Date.now();
+  try {
+    let d;
+    try {
+      d = await api('/api/solve', { body: { question: q, image: S.image || undefined } });
+    } catch (e) {
+      if (e.code === 'ocr' && S.image) {
+        const text = await ocrImage(S.image);
+        if (!text || text.length < 3) { loading(false); toast('مقدرتش أقرأ الصورة. اكتب السؤال في الخانة.'); return; }
+        $('q').value = text;
+        d = await api('/api/solve', { body: { question: text } });
+      } else { throw e; }
+    }
+    if (d.user) { S.user = d.user; renderHome(); }
+    S.last = { sol: d.solution, at: Date.now(), model: d.model, vision: d.visionModel };
+    saveHistory();
+    renderResult();
+    go('result');
+    clearImage(); $('q').value = '';
+  } catch (e) {
+    if (e.code === 'quota') { loading(false); if (e.user) S.user = e.user; openSubscribe(true); return; }
+    if (e.status === 401) { loading(false); logout(); return; }
+    toast(e.error || 'حصل خطأ، جرّب تاني');
+  } finally { loading(false); $('solve-btn').disabled = false; }
+  S.last && (S.last.secs = ((Date.now() - t0) / 1000).toFixed(0));
+}
+
+function renderResult() {
+  const { sol } = S.last;
+  $('res-subject').textContent = sol.subject || 'عام';
+  $('res-time').textContent = new Date(S.last.at).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' });
+  $('res-question').textContent = sol.question || '';
+  $('res-steps').innerHTML = (sol.steps || []).map(s => '<li>' + esc(s.replace(/^الخطوة\s*\d+\s*[:：]\s*/, '')) + '</li>').join('') || '<li>مفيش خطوات متاحة</li>';
+  const ans = String(sol.answer || '—').replace(/^\s*ال(إجابة|جواب)\s*النهائي(ة)?\s*[:：]?\s*/, '');
+  $('res-answer').innerHTML = '<small>الإجابة النهائية</small>' + esc(ans);
+  $('res-meta').textContent = 'موديل: ' + (S.last.model || '—') + (S.last.secs ? ' · ' + S.last.secs + ' ثانية' : '');
+}
+
+function solutionText() {
+  const { sol } = S.last;
+  let out = '📘 ' + (sol.subject || 'عام') + '\n\n' + (sol.question ? 'السؤال: ' + sol.question + '\n\n' : '');
+  (sol.steps || []).forEach((s, i) => { out += (i + 1) + '. ' + s.replace(/^الخطوة\s*\d+\s*[:：]\s*/, '') + '\n'; });
+  const ansTxt = String(sol.answer || '').replace(/^\s*ال(إجابة|جواب)\s*النهائي(ة)?\s*[:：]?\s*/, '');
+  out += '\n✅ الإجابة النهائية: ' + ansTxt + '\n\n— SOLVER · تطوير محمود أشرف';
+  return out;
+}
+async function copySolution() {
+  const txt = solutionText();
+  try { await navigator.clipboard.writeText(txt); toast('تم نسخ الحل ✅'); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove(); toast('تم نسخ الحل ✅');
+  }
+}
+async function shareSolution() {
+  const txt = solutionText();
+  if (navigator.share) { try { await navigator.share({ title: 'SOLVER — حل السؤال', text: txt }); return; } catch (e) { } }
+  copySolution();
+}
+/* ---------- history ---------- */
+function getHistory() { try { return JSON.parse(localStorage.getItem(LS_HIST) || '[]'); } catch (e) { return []; } }
+function saveHistory() {
+  const h = getHistory();
+  h.unshift(S.last);
+  localStorage.setItem(LS_HIST, JSON.stringify(h.slice(0, 60)));
+}
+function renderHistory() {
+  const h = getHistory();
+  const list = $('hist-list');
+  $('hist-empty').style.display = h.length ? 'none' : 'block';
+  list.innerHTML = h.map((it, i) => {
+    const sol = it.sol || {};
+    const when = new Date(it.at).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return '<div class="h-item" onclick="openHistory(' + i + ')"><div class="ic">' + (sol.subject === 'رياضيات' ? '➗' : sol.subject === 'فيزياء' ? '🧪' : sol.subject === 'كيمياء' ? '⚗️' : sol.subject === 'أحياء' ? '🧬' : '📘') + '</div><div style="min-width:0"><h4>' + esc(sol.question || (sol.steps && sol.steps[0]) || 'سؤال') + '</h4><p>' + esc(sol.subject || 'عام') + ' · ' + when + '</p></div></div>';
+  }).join('');
+}
+function openHistory(i) {
+  const h = getHistory(); if (!h[i]) return;
+  S.last = h[i]; renderResult(); go('result');
+}
+function clearHistory() {
+  if (!getHistory().length) return;
+  if (!confirm('مسح كل السجل من الجهاز؟')) return;
+  localStorage.removeItem(LS_HIST); renderHistory(); toast('تم مسح السجل');
+}
+
+/* ---------- home / account ---------- */
+function renderHome() {
+  const u = S.user; if (!u) return;
+  $('hdr-name').textContent = (u.name || '').split(' ')[0] || 'حسابي';
+  if (u.planActive) { $('quota-txt').textContent = 'اشتراكك شغال — أسئلة غير محدودة'; $('quota-num').textContent = '⭐'; }
+  else {
+    $('quota-txt').textContent = 'أسئلة مجانية متبقية';
+    $('quota-num').textContent = u.freeLeft + ' / ' + u.freeLimit;
+  }
+}
+function renderAccount() {
+  const u = S.user; if (!u) { go('auth'); return; }
+  $('acc-avatar').textContent = (u.name || '؟').trim().charAt(0);
+  $('acc-name').textContent = u.name || '—';
+  $('acc-phone').textContent = u.phone || '—';
+  $('acc-questions').textContent = u.questions || 0;
+  $('acc-left').textContent = u.planActive ? '∞' : u.freeLeft;
+  $('admin-row').style.display = u.isAdmin ? 'flex' : 'none';
+  let planHtml = '';
+  if (u.planActive) {
+    planHtml = '<div class="notice ok">⭐ اشتراكك شغال لحد ' + new Date(u.planUntil).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }) + '</div>';
+  } else if (u.pendingRequest) {
+    planHtml = '<div class="notice info">⏳ طلب الاشتراك بتاعك مستني موافقة الإدارة</div>';
+  } else if (u.freeLeft <= 0) {
+    planHtml = '<div class="notice warn">خلصت الأسئلة المجانية — فعّل الاشتراك عشان تكمّل</div>';
+  }
+  $('acc-plan').innerHTML = planHtml;
+}
+
+/* ---------- subscribe ---------- */
+let subForce = false;
+function openSubscribe(force) { subForce = !!force; go('sub'); renderSubscribe(); }
+function renderSubscribe() {
+  const u = S.user || {};
+  const price = (u.price || '').trim();
+  const wallet = (u.wallet || '').trim();
+  const cur = u.currency || 'ج.م';
+  const days = u.planDays || 30;
+  let html = '';
+  if (subForce) html += '<div class="notice warn">خلصت أسئلتك المجانية. اشترك عشان تكمّل حل أي عدد من الأسئلة.</div>';
+  if (u.planActive) {
+    html += '<div class="notice ok">اشتراكك شغال لحد ' + new Date(u.planUntil).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }) + '</div>';
+    html += '<div class="card"><div class="list-row" onclick="go(\'home\')"><span>اسأل سؤالك دلوقتي</span><span class="arrow">‹</span></div></div>';
+    $('sub-body').innerHTML = html; return;
+  }
+  html += '<div class="price-box">' + (price ? '<b>' + esc(price) + ' <small>' + esc(cur) + '</small></b><span>كل ' + days + ' يوم · أسئلة غير محدودة</span>' : '<b style="font-size:20px">السعر لسه مش محدد</b><span>الإدارة هتحدد السعر قريبًا</span>') + '</div>';
+  if (u.pendingRequest) {
+    html += '<div class="notice info">⏳ طلبك مستني موافقة الإدارة. هيتفتح الاشتراك أول ما يتم الموافقة عليه.</div>';
+    html += '<div class="card"><div class="list-row" onclick="refreshMe()"><span>تحديث حالة الطلب</span><span class="arrow">↻</span></div></div>';
+    $('sub-body').innerHTML = html; return;
+  }
+  html += '<div class="card">';
+  html += '<div style="font-size:13px;font-weight:900;margin-bottom:10px">طريقة الدفع — فودافون كاش</div>';
+  html += '<div class="wallet-box"><div class="lbl">حوّل المبلغ على رقم المحفظة</div><div class="num">' + (wallet ? esc(wallet) : 'لسه مش محدد') + '</div></div>';
+  html += '<ol class="steps-mini"><li>افتح محفظة فودافون كاش وحوّل المبلغ على الرقم اللي فوق.</li><li>خُد رقم المحفظة اللي حوّلت منها أو رقم عملية التحويل.</li><li>اكتبه تحت وابعت الطلب.</li><li>الإدارة هتراجع وتفعّل الاشتراك، وبعدها الحل يبقى غير محدود.</li></ol>';
+  html += '<div class="field"><label>رقم المحفظة اللي حوّلت منها / رقم العملية</label><input id="sub-ref" dir="ltr" placeholder="010xxxxxxxx أو رقم العملية"></div>';
+  html += '<button class="btn gold" onclick="sendSubscribe()">إرسال طلب الاشتراك</button>';
+  html += '</div>';
+  $('sub-body').innerHTML = html;
+}
+async function sendSubscribe() {
+  const ref = ($('sub-ref').value || '').trim();
+  if (ref.length < 3) { toast('اكتب رقم المحفظة أو رقم العملية'); return; }
+  try {
+    const d = await api('/api/subscribe', { body: { ref } });
+    S.user = d.user; renderSubscribe(); renderAccount();
+    toast('تم إرسال الطلب ✅ مستني موافقة الإدارة');
+  } catch (e) { toast(e.error || 'حصل خطأ، جرّب تاني'); }
+}
+async function refreshMe() {
+  try { const d = await api('/api/me', { method: 'GET' }); S.user = d.user; renderSubscribe(); renderAccount(); renderHome(); toast(d.user.planActive ? 'اشتراكك اتفعّل ⭐' : 'لسه مستني الموافقة'); }
+  catch (e) { toast(e.error || 'مقدرتش أجيب الحالة'); }
+}
+
+/* ---------- admin ---------- */
+async function openAdmin() { go('admin'); await loadAdmin(); }
+async function loadAdmin() {
+  const box = $('admin-body');
+  box.innerHTML = '<div class="empty"><div>⏳</div>جاري التحميل…</div>';
+  try {
+    const d = await api('/api/admin/stats', { method: 'GET' });
+    const s = d.stats, st = d.settings;
+    let html = '<div class="stat-grid">';
+    html += '<div class="stat"><b>' + s.users + '</b><span>مستخدم مسجّل</span></div>';
+    html += '<div class="stat"><b>' + s.questions + '</b><span>سؤال محلول</span></div>';
+    html += '<div class="stat"><b>' + s.monthRevenue + '</b><span>تحصيل الشهر (' + esc(st.currency) + ')</span></div>';
+    html += '<div class="stat"><b>' + s.revenue + '</b><span>إجمالي التحصيل</span></div>';
+    html += '</div>';
+    html += '<div class="card"><div style="font-size:13px;font-weight:900;margin-bottom:10px">طلبات الاشتراك (' + s.pending + ' مستني)</div>';
+    const reqs = d.requests || [];
+    if (!reqs.length) html += '<div style="font-size:12px;color:#9aa0c4">مفيش طلبات لسه</div>';
+    html += reqs.map(r => {
+      const when = new Date(r.at).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const badge = r.status === 'approved' ? '<span style="color:#6ee7b7">✅ مقبول</span>' : r.status === 'rejected' ? '<span style="color:#fda4af">✕ مرفوض</span>' : '<span style="color:#fbbf24">⏳ مستني</span>';
+      return '<div class="adm-req"><div class="top"><span class="who">' + esc(r.name) + ' · ' + esc(r.phone) + '</span>' + badge + '</div>' +
+        '<div class="ref">' + esc(r.ref) + '</div>' +
+        '<div style="font-size:11px;color:#8d93b8;margin-top:5px">' + when + (r.amount ? ' · ' + esc(r.amount) : '') + '</div>' +
+        (r.status === 'pending' ? '<div class="btns"><button class="ok-btn" onclick="adminAct(\'approve\',\'' + r.id + '\')">موافقة وتفعيل</button><button class="no-btn" onclick="adminAct(\'reject\',\'' + r.id + '\')">رفض</button></div>' : '') +
+        '</div>';
+    }).join('');
+    html += '</div>';
+    html += '<div class="card"><div style="font-size:13px;font-weight:900;margin-bottom:12px">الإعدادات</div>' +
+      '<div class="field"><label>سعر الاشتراك الشهري (' + esc(st.currency) + ')</label><input id="set-price" value="' + esc(st.price) + '" placeholder="مثال: 50"></div>' +
+      '<div class="field"><label>رقم محفظة فودافون كاش</label><input id="set-wallet" dir="ltr" value="' + esc(st.wallet) + '" placeholder="01xxxxxxxxx"></div>' +
+      '<div class="field"><label>عدد الأسئلة المجانية لكل حساب</label><input id="set-free" type="number" value="' + st.freeLimit + '" min="0" max="100"></div>' +
+      '<div class="field"><label>مدة الاشتراك (أيام)</label><input id="set-days" type="number" value="' + st.planDays + '" min="1" max="365"></div>' +
+      '<button class="btn pri" onclick="saveSettings()">حفظ الإعدادات</button>' +
+      '<p class="hint">سيب السعر ورقم المحفظة فاضيين لو لسه مش محددين — التطبيق هيقول للمستخدم إنهم لسه مش متاحين.</p></div>';
+    box.innerHTML = html;
+  } catch (e) {
+    box.innerHTML = '<div class="notice warn">' + esc(e.error || 'مقدرتش أحمّل اللوحة') + '</div>';
+  }
+}
+async function adminAct(action, id) {
+  try { await api('/api/admin/action', { body: { action, id } }); toast(action === 'approve' ? 'تم تفعيل الاشتراك ✅' : 'تم رفض الطلب'); await loadAdmin(); }
+  catch (e) { toast(e.error || 'حصل خطأ'); }
+}
+async function saveSettings() {
+  const price = $('set-price').value.trim();
+  const wallet = $('set-wallet').value.trim();
+  const freeLimit = $('set-free').value;
+  const planDays = $('set-days').value;
+  try {
+    await api('/api/admin/action', { body: { action: 'settings', price, wallet, freeLimit, planDays } });
+    toast('تم حفظ الإعدادات ✅');
+    const me = await api('/api/me', { method: 'GET' }); S.user = me.user; renderHome(); renderAccount();
+  } catch (e) { toast(e.error || 'حصل خطأ'); }
+}
+
+/* ---------- init ---------- */
+async function boot() {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (!S.token) { go('auth'); return; }
+  try {
+    const d = await api('/api/me', { method: 'GET' });
+    S.user = d.user; renderHome(); go('home');
+  } catch (e) {
+    if (e.status === 401) { S.token = ''; localStorage.removeItem(LS_TOKEN); go('auth'); }
+    else { go('auth'); toast('مفيش نت — حاول تاني'); }
+  }
+}
+boot();
+</script>
+</body>
+</html>
